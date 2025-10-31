@@ -1,20 +1,45 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
+using api.Endpoints.virtualpatient;
+using api.Endpoints.virtualpatient.dto;
 
-namespace api.Endpoints
+namespace api.Endpoints.virtualpatient
 {
     public static class VirtualPatientEndpoints
     {
         public static RouteGroupBuilder MapVirtualPatientEndpoints(this RouteGroupBuilder group)
         {
-            group.MapGet("/{id}", (string id) => Results.Ok($"Virtual Patient {id} info"));
-            group.MapGet("/virtual_patients", () => Results.Ok("All virtual patients list"));
-            group.MapPost("/", () => Results.Created("/virtual_patient/123", "Virtual Patient created"));
-            group.MapPut("/{id}", (string id) => Results.Ok($"Virtual Patient {id} updated"));
-            group.MapDelete("/{id}", (string id) => Results.Ok($"Virtual Patient {id} deleted"));
-            group.MapPut("/{id}/toggle_status", (string id) => Results.Ok($"Virtual Patient {id} status toggled"));
+            group.MapGet("/{id}", VirtualPatientHandlers.GetById)
+                .WithName("GetVirtualPatient")
+                .Produces<VirtualPatientResponse>(StatusCodes.Status200OK)
+                .Produces(StatusCodes.Status404NotFound)
+                .Produces(StatusCodes.Status401Unauthorized);
+
+            group.MapGet("/virtual_patients", VirtualPatientHandlers.List)
+                .WithName("ListVirtualPatients")
+                .Produces<IEnumerable<VirtualPatientResponse>>(StatusCodes.Status200OK)
+                .Produces(StatusCodes.Status401Unauthorized);
+
+            group.MapPost("/", VirtualPatientHandlers.Create)
+                .WithName("CreateVirtualPatient")
+                .Produces<VirtualPatientResponse>(StatusCodes.Status201Created)
+                .Produces(StatusCodes.Status400BadRequest)
+                .Produces(StatusCodes.Status401Unauthorized);
+
+            group.MapPut("/{id}", VirtualPatientHandlers.Update)
+                .WithName("UpdateVirtualPatient")
+                .Produces<String>(StatusCodes.Status200OK)
+                .Produces(StatusCodes.Status400BadRequest)
+                .Produces(StatusCodes.Status401Unauthorized);
+
+            group.MapDelete("/{id}", VirtualPatientHandlers.Delete)
+                .WithName("DeleteVirtualPatient")
+                .Produces<String>(StatusCodes.Status200OK)
+                .Produces(StatusCodes.Status401Unauthorized);
+
+            group.MapPut("/{id}/toggle_status", VirtualPatientHandlers.ToggleStatus)
+                .WithName("ToggleVirtualPatientStatus")
+                .Produces<String>(StatusCodes.Status200OK)
+                .Produces(StatusCodes.Status401Unauthorized);
+
             return group;
         }
     }
